@@ -13,8 +13,9 @@ A4 inspector ∥ reviewer  on A3
 ```
 
 Each work item: id, role, what and why (never how), scope, `after:` dependencies, done when. An item that is split
-off another carries `split: <reason>` (see Size). Each group's heading states its number of work items: the worker
-lines, not the inspector, reviewer or tester lines.
+off another carries `split: <reason>` (see Size). Each group's heading states its number of work items: the lines
+that take a worker slot, a worker's or a fix item's for `problem-solver`; inspector, reviewer, tester, main and
+planner lines are not work items.
 
 Write each item's heading as ``**<id> <role>: <title>** (task `<task name>`)``: the roll-ups read an item's task name
 only there, so a task named elsewhere (a dependency, a done list) is no item.
@@ -39,7 +40,7 @@ A group is one outcome the owner could see demoed. Order groups so each one show
 
 ## Size
 An item is one coherent change: one worker session finishes it and one inspector can read its diff in one sitting.
-Start from one item per group and domain.
+Start from one item per group, across every part of the project its work touches.
 
 Split only for a named reason, written on the item as `split: <reason>`, one of:
 - `parallel`: a worker slot would stand idle and the scopes do not overlap; never more pieces than workers.

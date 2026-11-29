@@ -7,9 +7,10 @@ milestone and ends in the release-tester's milestone test:
 ## Milestone 1: <demoable outcome> (<n> work items)   test: T-1
 Demo: <what the owner will see, as a short list>
 1A foundation-worker     <what, why>              split: pattern   scope: <paths>
-1B standard-worker       <what, why>, per 1A's extension note   after: 1A   scope: <paths>
-1C inspector ∥ reviewer  on 1A, 1B                caselist: yes
-T-1 release-tester       requirements <ids> (+ cases from 1C)
+1B inspector ∥ reviewer  on 1A                    caselist: yes
+1C standard-worker       <what, why>, per 1A's extension note   after: 1A   scope: <paths>
+1D inspector ∥ reviewer  on 1C
+T-1 release-tester       requirements <ids> (+ cases from 1B)
 ```
 
 The last step of every plan is `final test`, then the RC.
