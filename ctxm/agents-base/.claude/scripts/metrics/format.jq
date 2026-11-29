@@ -44,10 +44,10 @@ def is_call_id: matches("[A-Za-z0-9][A-Za-z0-9_-]{0,127}");
 def is_record_id: is_session_id;
 def is_project_name: matches("[A-Za-z0-9][A-Za-z0-9._-]{0,63}") and (is_fixed_word | not);
 # A template's name as ctxm checks it (check_relative, check_storable): a relative `/` path without a backslash or a
-# control character, no part empty, `.`, `..` or `.git` in any case, none ending in `.` or a space.
+# control character, no part empty or `.git` in any case, none ending in `.` or a space (so none is `.` or `..`).
 def is_template_name:
   type == "string" and (explode | any(. < 32 or . == 127 or . == 92) | not) and (test("\\A[A-Za-z]:") | not)
-  and (split("/") | all(. != "" and . != "." and . != ".." and (endswith(".") or endswith(" ") | not)
+  and (split("/") | all(. != "" and (endswith(".") or endswith(" ") | not)
     and ascii_downcase != ".git"));
 # ctxm sets no limit on a template's name, but every line of tasks.csv under its setup copies it: 255 bytes, a file
 # name's limit on most file systems, holds any name a library is likely to give.

@@ -237,18 +237,17 @@ does not read (it reads only the lines ctxm writes: a table header other than `[
 quoted key, escape or comment after it, a key or the format given twice, a multi-line string before the tables or
 in a template, or a string never closed; the lines of the other tables are skipped, a multi-line string there up to
 its closing delimiter, so nothing inside a value is read), a template without a source or listed twice, a template
-name that is none, longer than 255 bytes or that the fingerprint cannot hold, a version in a lock before format 8, a
-version or a commit that is none, or whose lock or agent files name something that is no plain word, while no later commit has a setup
-the collector can read ("What becomes a line"): the line names the commit and says to fix it in a new one. A
-transcript with a line that is
-no JSON record, lacks what a record must carry, or is longer than 8 MiB is left out whole and counted on stderr; so is
-a run whose file name
-holds no agent id or whose `.meta.json` is no JSON object, and a transcript that is no plain file (a folder, a pipe).
-A step that fails without a refusal of its own (a full disk) ends the collector the same way: exit 1, one `error:`
-line, nothing half-written (a failing rename after others puts the old files back, "Files"), and so does an
-interrupt (INT, TERM, HUP) before the collector has gone past the last rename ("Files"). Only
-when putting a file back fails too is a file left new: the line then names it and where its old bytes are. A
-closed stdout loses only the result: the collection is done, exit 0.
+name that is none, longer than 255 bytes or that the fingerprint cannot hold, a version in a lock before format
+8, a version or a commit that is none, or whose lock or agent files name something that is no plain word, while
+no later commit has a setup the collector can read ("What becomes a line"): the line names the commit and says
+to fix it in a new one. A transcript with a line that is no JSON record, lacks what a record must carry, or is
+longer than 8 MiB is left out whole and counted on stderr; so is a run whose file name holds no agent id or whose
+`.meta.json` is no JSON object, and a transcript that is no plain file (a folder, a pipe). A step that fails
+without a refusal of its own (a full disk) ends the collector the same way: exit 1, one `error:` line, nothing
+half-written (a failing rename after others puts the old files back, "Files"), and so does an interrupt (INT,
+TERM, HUP) before the collector has gone past the last rename ("Files"). Only when putting a file back fails too
+is a file left new: the line then names it and where its old bytes are. A closed stdout loses only the result:
+the collection is done, exit 0.
 
 ## Starting again
 A project collected before `counted.csv` existed holds `tasks.csv` without it, and roll-ups in an earlier layout.

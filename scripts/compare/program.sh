@@ -1,8 +1,8 @@
 # shellcheck shell=bash
 # How the comparison runs its rules: jq modules of two folders, the collector's (the roll-up format, written once) and
 # this one's, joined into one program in the order given, a module after the ones it needs (jq 1.8 cannot let one
-# module include another). The joining is the collector's own (`joined_modules`, metrics/program.sh); only the
-# folders and the refusals are this one's.
+# module include another). The resolving and joining are the collector's own (`resolve_modules`, `joined_modules`,
+# metrics/program.sh); only the folders and the refusals are this one's.
 # Sourced by compare-setups.sh; needs REPO_ROOT and die (scripts/lib/common.sh).
 
 readonly COLLECTOR_RULES="$REPO_ROOT/ctxm/agents-base/.claude/scripts/metrics"
@@ -21,12 +21,9 @@ readonly RULES_FAILED='the rules of the comparison (scripts/compare/ and those o
 # line: jq's own words are not shown, as they may quote what it read. A misnamed module says so.
 #   comparison_jq "collector/format compare/reading" 'read_rollup($plan)' --raw-input --slurp --arg plan x <file>
 comparison_jq() {
-  local modules=$1 filter=$2 module path paths=() program
+  local modules=$1 filter=$2 paths=() program
   shift 2
-  for module in $modules; do
-    path="$(module_path "$module")" || exit 1
-    paths+=("$path")
-  done
+  resolve_modules module_path "$modules" paths || exit 1
   program="$(joined_modules "${paths[@]}" 2>/dev/null)" || die "$RULES_FAILED"
   jq "$program"$'\n'"$filter" "$@" 2>/dev/null || die "$RULES_FAILED"
 }

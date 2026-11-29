@@ -1,6 +1,6 @@
 # shellcheck shell=bash
-# What the tests of the lock share: a project whose one commit holds a lock built from JSON, and the check that a
-# collection was refused for that lock, naming the commit and the file, echoing nothing and writing nothing.
+# What the tests of the lock share: a project whose one commit holds a lock built from JSON or given as text, and the
+# check that a collection was refused for that lock, naming the commit and the file, echoing nothing and writing nothing.
 # Sourced by lock-formats.test.sh and lock-lines.test.sh, after collecting.sh.
 
 # shellcheck disable=SC2034 # read by the tests that source this file
