@@ -8,12 +8,13 @@ are merged.
 ## Group A: <demoable outcome> (<n> work items)
 A1 foundation-worker     <what, why>              split: pattern   scope: <paths>
 A2 inspector ∥ reviewer  on A1
-A3 standard-worker       <what, why>, per A1's extension note   split: parallel   after: A1   scope: <paths>
+A3 standard-worker       <what, why>, per A1's extension note   after: A1   scope: <paths>
 A4 inspector ∥ reviewer  on A3
 ```
 
 Each work item: id, role, what and why (never how), scope, `after:` dependencies, done when. An item that is split
-off another carries `split: <reason>` (see Size). Each group's heading states its number of work items.
+off another carries `split: <reason>` (see Size). Each group's heading states its number of work items: the worker
+lines, not the inspector, reviewer or tester lines.
 
 Write each item's heading as ``**<id> <role>: <title>** (task `<task name>`)``: the roll-ups read an item's task name
 only there, so a task named elsewhere (a dependency, a done list) is no item.
@@ -29,8 +30,8 @@ only there, so a task named elsewhere (a dependency, a done list) is no item.
 - Order follows real dependencies only: start everything that does not need another item's result.
 
 ## Groups
-A group is one outcome the owner could see demoed. Order groups so each one shows something. A group with more than 6 work
-items says why in one line under its heading.
+A group is one outcome the owner could see demoed. Order groups so each one shows something. A group with more than
+6 work items says why in one line under its heading.
 
 ## Skipping stages
 - A trivial change may skip the inspector; the project's domain sections say what counts as trivial.
@@ -53,8 +54,6 @@ files, or with the group's sweep item. A group may end with one sweep item: its 
 placed in the group that change no behaviour. Never one item per proposal.
 
 A replan widens an unstarted item before it adds one; an added item carries `split:` too.
-
-Your report states every split's reason and every group's count.
 
 ## Stop and ask
 Return a question instead of a plan when the request set is ambiguous, requirements conflict, or a choice would be

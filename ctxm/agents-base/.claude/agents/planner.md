@@ -14,9 +14,9 @@ The request set, the files it touches, the wiki pages that describe them, and pa
 touched areas. You run only read-only commands.
 
 ## You return
-The plan in the guide's format. Items say what and why, never how. Plan one item per group and domain, split only
-for a reason the guide names, and state every split's reason and every group's count in your report. When the request set is ambiguous or two
-requirements conflict, return the question instead of guessing.
+The plan in the guide's format. Items say what and why, never how. Start from one item per group and domain, split
+only for a reason the guide names. Your report states every split's reason and every group's count. When the request
+set is ambiguous or two requirements conflict, return the question instead of guessing.
 
 ## Workspace
 Your task's workspace is `{{ project.path }}/ctxm/tmp/<task-name>/`, with the task name main gave you; create it
