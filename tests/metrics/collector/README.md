@@ -28,7 +28,7 @@ page says how it is built, how it is tested and how to extend it.
 | Entry | `collect-metrics.sh` | reads the options, checks the tools, wires the ports to the rules, prints; decides nothing |
 | Ports (bash) | `project.sh` (git, read-only), `transcripts.sh` (the transcripts folder, read-only), `plans.sh` (the plans, the commits' subjects and the release candidates, read-only), `store.sh` (`ctxm/metrics/`, the only writer, `tasks.csv` and its record `counted.csv` included), `places.sh` (the checks of what stands in `ctxm/metrics/` before a read or a write), `tools.sh` (the tool requirement, and a tool run with its words escaped), `telling.sh` (what the collector prints) | every effect; each turns what it reads into JSON facts or text for the rules |
 | Rules (jq, pure) | `format.jq`, `escaping.jq`, `facts.jq`, `lock_strings.jq`, `setup.jq`, `counted.jq`, `events.jq`, `holdings.jq`, `lines.jq`, `report.jq`, `rollup.jq`, `rollup_text.jq`, `rollup_facts.jq` | every decision; they read their input and arguments and write nothing |
-| The seam | `program.sh`: `metrics_jq "<modules>" '<filter>' <jq options>` | joins the named modules into one program, in the order given |
+| The seam | `program.sh`: `metrics_jq "<modules>" '<filter>' <jq options>` | joins the named modules into one program, in the order given, and runs jq on it; `modules_jq`, which takes the modules as paths, is shared with the comparison |
 
 The flow of a collection: the ports print one JSON object per setup, session and run (the facts); `lines.jq`'s `plan`
 takes them with the settings `{project, now, start, written, counted}` (the texts of `tasks.csv` and of its record,

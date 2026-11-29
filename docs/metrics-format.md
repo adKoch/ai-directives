@@ -222,33 +222,30 @@ collector would prepare or keep one of its files under (`<file>.new.<process id>
 later collection also when: `tasks.csv` or `counted.csv` is empty (0 bytes) while the other is not, which the
 collector never writes (an empty file beside an empty or missing one reads as a missing one, so the lines and the
 record are written anew); a roll-up's place (`ctxm/metrics/<plan>.md`) is a symbolic link or no plain file;
-`start` holds anything but one past time;
-`tasks.csv` has a header that is none of the format's (an earlier header of it, the first 17 columns, is read, and the
-file moved to the current header with `unknown` in the columns added since; a cut after any other number of columns
-is refused) or a line that is none of the format; `tasks.csv` is there without `counted.csv` (a project collected
-before the record existed too: "Starting again"), or `counted.csv` without `tasks.csv`; `counted.csv` has another
-header, a row that is none of the format ("The record") or names an event twice, or is out of step with `tasks.csv`
-(a row names a line that is no main session's line there, or a main session's line has no row): each naming the
-file, never rebuilt from the transcripts, which would count again what the copies of a deleted original hold; a line
-needs a setup whose lock is not in a format the collector reads (`version = 6` to `8`), holds a line the collector
-does not read (it reads only the lines ctxm writes: a table header other than `[[templates]]`, `[[files]]`,
-`[values]` and `[defaults]` exactly, a line before the first table other than `version = <n>`, `folders = [...]` and
-`files = []`, a line of a template other than `name`, `source`, `version` or `commit = "<value>"` with no indent,
-quoted key, escape or comment after it, a key or the format given twice, a multi-line string before the tables or
-in a template, or a string never closed; the lines of the other tables are skipped, a multi-line string there up to
-its closing delimiter, so nothing inside a value is read), a template without a source or listed twice, a template
-name that is none, longer than 255 bytes or that the fingerprint cannot hold, a version in a lock before format 8, a
-version or a commit that is none, or whose lock or agent files name something that is no plain word, while no later commit has a setup
-the collector can read ("What becomes a line"): the line names the commit and says to fix it in a new one. A
-transcript with a line that is
-no JSON record, lacks what a record must carry, or is longer than 8 MiB is left out whole and counted on stderr; so is
-a run whose file name
-holds no agent id or whose `.meta.json` is no JSON object, and a transcript that is no plain file (a folder, a pipe).
-A step that fails without a refusal of its own (a full disk) ends the collector the same way: exit 1, one `error:`
-line, nothing half-written (a failing rename after others puts the old files back, "Files"), and so does an
-interrupt (INT, TERM, HUP) before the collector has gone past the last rename ("Files"). Only
-when putting a file back fails too is a file left new: the line then names it and where its old bytes are. A
-closed stdout loses only the result: the collection is done, exit 0.
+`start` holds anything but one past time; `tasks.csv` has a header that is none of the format's (an earlier header of
+it, the first 17 columns, is read, and the file moved to the current header with `unknown` in the columns added since; a
+cut after any other number of columns is refused) or a line that is none of the format; `tasks.csv` is there without
+`counted.csv` (a project collected before the record existed too: "Starting again"), or `counted.csv` without
+`tasks.csv`; `counted.csv` has another header, a row that is none of the format ("The record") or names an event twice,
+or is out of step with `tasks.csv` (a row names a line that is no main session's line there, or a main session's line
+has no row): each naming the file, never rebuilt from the transcripts, which would count again what the copies of a
+deleted original hold; a line needs a setup whose lock is not in a format the collector reads (`version = 6` to `8`),
+holds a line the collector does not read (it reads only the lines ctxm writes: a table header other than
+`[[templates]]`, `[[files]]`, `[values]` and `[defaults]` exactly, a line before the first table other than `version =
+<n>`, `folders = [...]` and `files = []`, a line of a template other than `name`, `source`, `version` or `commit =
+"<value>"` with no indent, quoted key, escape or comment after it, a key or the format given twice, a multi-line string
+before the tables or in a template, or a string never closed; the lines of the other tables are skipped, a multi-line
+string there up to its closing delimiter, so nothing inside a value is read), a template without a source or listed
+twice, a template name that is none, longer than 255 bytes or that the fingerprint cannot hold, a version in a lock
+before format 8, a version or a commit that is none, or whose lock or agent files name something that is no plain word,
+while no later commit has a setup the collector can read ("What becomes a line"): the line names the commit and says to
+fix it in a new one. A transcript with a line that is no JSON record, lacks what a record must carry, or is longer than
+8 MiB is left out whole and counted on stderr; so is a run whose file name holds no agent id or whose `.meta.json` is no
+JSON object, and a transcript that is no plain file (a folder, a pipe). A step that fails without a refusal of its own
+(a full disk) ends the collector the same way: exit 1, one `error:` line, nothing half-written (a failing rename after
+others puts the old files back, "Files"), and so does an interrupt (INT, TERM, HUP) before the collector has gone past
+the last rename ("Files"). Only when putting a file back fails too is a file left new: the line then names it and where
+its old bytes are. A closed stdout loses only the result: the collection is done, exit 0.
 
 ## Starting again
 A project collected before `counted.csv` existed holds `tasks.csv` without it, and roll-ups in an earlier layout.

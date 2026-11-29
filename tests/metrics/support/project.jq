@@ -16,7 +16,7 @@ def template_entry:
   + "commit = \(.commit | tojson)\n" + raw_lines(.extra_lines);
 
 # The lock: `top_lines` are written as they stand before the first table, `end_lines` after the last template; a lock
-# given as `text` (one ctxm rendered: ../collector/rendered-locks/) is written as it stands.
+# given as `text` is written as it stands, whether ctxm rendered it (../collector/rendered-locks/) or a person wrote it.
 def lock_file: {
   file: ".ctxm/ctxm.lock",
   content: .text // (
