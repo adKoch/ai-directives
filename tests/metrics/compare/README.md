@@ -22,7 +22,7 @@ refuses: `docs/compare-setups.md`. This page says how it is built, how it is tes
 | Entry | `scripts/compare-setups.sh` | reads the arguments, checks the tools, takes the budget, wires the port to the rules, prints; decides nothing |
 | Port (bash, read-only) | `scripts/compare/projects.sh` | every effect: finds and checks the places, reads each roll-up whole into a JSON fact, escapes each place it may print |
 | Rules (jq, pure) | `reading.jq`, `comparison.jq`, `figures.jq`, `comparison_text.jq`, with the collector's `format.jq`, `rollup.jq`, `rollup_text.jq` | every decision; the roll-up format is the collector's, never written twice |
-| The seam | `program.sh`: `comparison_jq "<collector/... compare/...>" '<filter>' <jq options>` | joins the named modules of both folders into one program, in the order given |
+| The seam | `program.sh`: `comparison_jq "<collector/... compare/...>" '<filter>' <jq options>` | finds the named modules in both folders and runs them, joined in the order given, with the collector's `modules_jq` (`ctxm/agents-base/.claude/scripts/metrics/program.sh`); a misnamed module or a failing jq ends the comparison with one line |
 
 The flow: `find_rollups` checks every project folder and every `.md` file of its `ctxm/metrics/` and keeps the
 list; `rollup_facts` prints `{kind: "project", project, shown}` and `{kind: "rollup", project, file, shown, text}`;
