@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 # The lint step end to end (scripts/lib/steps/lint.sh), run on a small copy of the library: it passes a clean copy,
-# and fails naming the file when one holds a hidden character or a name does.
+# and fails naming the file when one holds a hidden character or a name does, and when the collector tool line of
+# agents-base's CLAUDE.md and the collector's REQUIRED_TOOLS differ.
 # shellcheck source=../../../tests/metrics/support/testing.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../../tests/metrics/support/testing.sh"
 
-# The files the lint step needs to run in a copy: itself, what it sources, the character rules and the ignore list.
+# The files the lint step needs to run in a copy: itself, what it sources, the character rules, the ignore list and the
+# two files its tool-line check compares.
 readonly LINT_FILES=(
   .gitignore
+  ctxm/agents-base/.claude/scripts/metrics/tools.sh
+  ctxm/agents-base/CLAUDE.md
   scripts/lib/budget.sh
   scripts/lib/characters.jq
   scripts/lib/common.sh
@@ -54,6 +58,21 @@ test_the_lint_step_fails_on_a_planted_hidden_character_and_a_hidden_name_and_pas
   assert_prints 1 cat status
   assert_prints "error: hidden characters (scripts/lib/characters.jq) in the names of:\
  $PWD/library/planted%E2%80%AE.md; rename them" cat stderr
+}
+
+# catches: a collector tool line in agents-base's CLAUDE.md that nothing keeps in step with the collector's
+# REQUIRED_TOOLS, so a project is told to provide less (or more) than the collector refuses without.
+test_the_lint_step_fails_when_the_tool_line_and_the_required_tools_differ() {
+  local line=library/ctxm/agents-base/CLAUDE.md
+  copy_the_lint_step
+  sed -i 's/wc\(.\) from/sort\1 from/' "$line"
+  lint_the_copy
+  assert_prints 1 cat status
+  assert_prints "error: ctxm/agents-base/CLAUDE.md names the collector tools: git jq ln mkdir mv rm sort;\
+ ctxm/agents-base/.claude/scripts/metrics/tools.sh requires: git jq ln mkdir mv rm wc; make them the same" cat stderr
+  printf 'no tool line\n' >"$line"
+  lint_the_copy
+  assert_prints 1 cat status
 }
 
 run_tests
