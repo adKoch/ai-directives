@@ -18,7 +18,7 @@ test_an_assertion_fails_when_its_command_fails_after_printing_the_expected_value
 # function whose failing command is not its last.
 write_test_file_of_failing_searches() {
   cat >"$1" <<TEST_FILE
-source "$SUPPORT/testing.sh"
+source "$TEST_SUPPORT/testing.sh"
 search_in_a_pipeline() { jq -n -c 'not_a_definition' | jq -s -c .; }
 search_in_steps() { false; printf '[]\n'; }
 test_a_pipeline_whose_first_step_fails() { assert_prints '[]' search_in_a_pipeline; }
@@ -37,7 +37,7 @@ result_lines() {
 test_a_skipped_test_is_shown_and_reported_as_skipped() {
   local status=0
   cat >skipping.test.sh <<TEST_FILE
-source "$SUPPORT/testing.sh"
+source "$TEST_SUPPORT/testing.sh"
 test_a_test_that_cannot_run_here() { skip_test "synthetic reason"; false; }
 test_a_test_that_runs() { true; }
 run_tests
@@ -68,7 +68,7 @@ test_only_skip_test_itself_marks_a_test_skipped_and_never_from_inside_a_substitu
 # assigned, masked by `local`, ignored by `|| true`, and piped.
 write_test_file_of_misplaced_skips() {
   cat >"$1" <<TEST_FILE
-source "$SUPPORT/testing.sh"
+source "$TEST_SUPPORT/testing.sh"
 test_a_test_that_prints_a_line_like_a_skip() { printf 'skipped: synthetic reason\n'; }
 test_a_test_that_skips_inside_a_substitution() { local reason; reason="\$(skip_test "synthetic reason")"; }
 test_a_test_that_skips_inside_a_masked_substitution() { local reason="\$(skip_test "synthetic reason")"; }

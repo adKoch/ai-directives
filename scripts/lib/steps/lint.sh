@@ -129,7 +129,7 @@ require_assertions_run_their_commands() {
     done <"$REPO_ROOT/$file"
   done
   ((${#found[@]} == 0)) || die "an assertion is given a command's output at ${found[*]};" \
-    "use assert_prints <expected> <command> (tests/metrics/support/testing.sh)"
+    "use assert_prints <expected> <command> (tests/support/testing.sh)"
 }
 
 # Ends the step naming each file given whose name or content holds a hidden character (scripts/lib/characters.jq

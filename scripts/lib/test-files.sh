@@ -9,7 +9,7 @@ readonly TEST_FILES=(
   scripts/lib/tests/lint.test.sh
   scripts/lib/tests/test-files.test.sh
   tests/metrics/support/project.test.sh
-  tests/metrics/support/testing.test.sh
+  tests/support/testing.test.sh
   tests/metrics/collector/copies.test.sh
   tests/metrics/collector/empty-files.test.sh
   tests/metrics/collector/format.test.sh

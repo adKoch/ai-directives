@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The test step of scripts/check.sh: runs every test file named in scripts/lib/test-files.sh, each as a program of
 # its own, after checking that the list and the checkout agree. A test file prints its own results and fails when
-# one of its tests does (tests/metrics/support/testing.sh). The last line counts the files and the tests run, and the
+# one of its tests does (tests/support/testing.sh). The last line counts the files and the tests run, and the
 # tests skipped where they could not check what they are for, so a skip shows in check.sh's summary.
 # shellcheck source=../common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../common.sh"

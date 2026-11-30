@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # What every library script does before its own work: it checks its tools and takes its time budget.
-# shellcheck source=../../../tests/metrics/support/testing.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../../../tests/metrics/support/testing.sh"
+# shellcheck source=../../../tests/support/testing.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../../tests/support/testing.sh"
 
 # What scripts/check.sh calls before it has checked its tools, and its listed tools without shellcheck.
 readonly TOOLS_WITHOUT_SHELLCHECK=(bash dirname basename jq git timeout sleep)
