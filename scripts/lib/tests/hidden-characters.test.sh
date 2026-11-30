@@ -2,8 +2,8 @@
 # The library-wide scan for characters a reader cannot see as they are (scripts/lib/hidden-characters.sh): each control,
 # bidi, tag and variation character, a byte that is no UTF-8, NUL, a dotfile and a name that holds one are found, and
 # a plain text or name with visible non-ASCII is left alone.
-# shellcheck source=../../../tests/metrics/support/testing.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../../../tests/metrics/support/testing.sh"
+# shellcheck source=../../../tests/support/testing.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../../tests/support/testing.sh"
 # shellcheck source=../hidden-characters.sh
 source "$REPO_ROOT/scripts/lib/hidden-characters.sh"
 

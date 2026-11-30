@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The maker of synthetic projects builds the git history a fingerprint is read from.
-# shellcheck source=testing.sh
-source "$(dirname "${BASH_SOURCE[0]}")/testing.sh"
+# shellcheck source=../../support/testing.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../support/testing.sh"
 
 readonly EPOCH=2026-01-05T09:00:00Z
 readonly SPANNING_SHAPE="$FIXTURES/transcripts/session-across-template-update.json"

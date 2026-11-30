@@ -9,12 +9,12 @@
 # lint step refuses the other form. The folders sit in the checkout's ignored cache (.cache/tests/), a set of its own
 # for each run of a test file, and are removed when the file ends.
 
-# shellcheck source=../../../scripts/lib/common.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../../../scripts/lib/common.sh"
+# shellcheck source=../../scripts/lib/common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../scripts/lib/common.sh"
 shopt -s inherit_errexit
 
 # shellcheck disable=SC2034 # read by the test files
-readonly SUPPORT="$REPO_ROOT/tests/metrics/support" FIXTURES="$REPO_ROOT/tests/metrics/fixtures"
+readonly TEST_SUPPORT="$REPO_ROOT/tests/support" SUPPORT="$REPO_ROOT/tests/metrics/support" FIXTURES="$REPO_ROOT/tests/metrics/fixtures"
 # Where the test step learns that this file ran its tests to the end (scripts/lib/test-files.sh). Taken out of the
 # environment, so a test file that a test runs reports to nobody.
 readonly TEST_REPORT="${LIBRARY_TEST_REPORT:-}"

@@ -6,8 +6,8 @@
 # The collector is always run as a program, the way main runs it; its stdout, stderr and status land in the
 # test's folder. README.md says how to add a scenario.
 
-# shellcheck source=../support/testing.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../support/testing.sh"
+# shellcheck source=../../support/testing.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../support/testing.sh"
 
 # shellcheck disable=SC2034 # read by the test files
 readonly COLLECTOR="$REPO_ROOT/ctxm/agents-base/.claude/scripts/collect-metrics.sh"

@@ -3,8 +3,8 @@
 # and fails naming the file when one holds a hidden character or a name does, when a shell file without the .sh
 # suffix fails shellcheck, and when the collector tool line of agents-base's CLAUDE.md and the collector's
 # REQUIRED_TOOLS differ or either is missing.
-# shellcheck source=../../../tests/metrics/support/testing.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../../../tests/metrics/support/testing.sh"
+# shellcheck source=../../../tests/support/testing.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../../tests/support/testing.sh"
 
 readonly TOOL_LINE_FILE=ctxm/agents-base/CLAUDE.md
 readonly COLLECTOR_TOOLS_FILE=ctxm/agents-base/.claude/scripts/metrics/tools.sh

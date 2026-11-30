@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # The maker of synthetic transcripts builds the shapes the collector's tests rest on. Each test here keeps one
 # property of a shape that such a test would silently pass without.
-# shellcheck source=testing.sh
-source "$(dirname "${BASH_SOURCE[0]}")/testing.sh"
+# shellcheck source=../../support/testing.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../support/testing.sh"
 
 readonly EPOCH=2026-01-05T09:00:00Z
 readonly FIRST_SESSION=dddddddd-0000-4000-8000-000000000001
