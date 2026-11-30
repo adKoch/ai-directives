@@ -5,12 +5,14 @@
 # shellcheck source=../../../tests/metrics/support/testing.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../../tests/metrics/support/testing.sh"
 
+readonly TOOL_LINE_FILE=ctxm/agents-base/CLAUDE.md
+readonly COLLECTOR_TOOLS_FILE=ctxm/agents-base/.claude/scripts/metrics/tools.sh
 # The files the lint step needs to run in a copy: itself, what it sources, the character rules, the ignore list and the
 # two files its tool-line check compares.
 readonly LINT_FILES=(
   .gitignore
-  ctxm/agents-base/.claude/scripts/metrics/tools.sh
-  ctxm/agents-base/CLAUDE.md
+  "$COLLECTOR_TOOLS_FILE"
+  "$TOOL_LINE_FILE"
   scripts/lib/budget.sh
   scripts/lib/characters.jq
   scripts/lib/common.sh
@@ -28,7 +30,7 @@ readonly TURN_AROUND
 copy_the_lint_step() {
   local file
   for file in "${LINT_FILES[@]}"; do
-    mkdir -p "library/${file%/*}"
+    mkdir -p "$(dirname "library/$file")"
     cp "$REPO_ROOT/$file" "library/$file"
   done
   git init --quiet library
@@ -61,18 +63,35 @@ test_the_lint_step_fails_on_a_planted_hidden_character_and_a_hidden_name_and_pas
 }
 
 # catches: a collector tool line in agents-base's CLAUDE.md that nothing keeps in step with the collector's
-# REQUIRED_TOOLS, so a project is told to provide less (or more) than the collector refuses without.
+# REQUIRED_TOOLS, so a project is told to provide less (or more) than the collector refuses without; also when the
+# line wraps and the differing tool sits on its continuation line, or a tool's name holds a digit.
 test_the_lint_step_fails_when_the_tool_line_and_the_required_tools_differ() {
-  local line=library/ctxm/agents-base/CLAUDE.md
   copy_the_lint_step
-  sed -i 's/wc\(.\) from/sort\1 from/' "$line"
+  write_the_collector_tools git sha256sum wc
+  cat >"library/$TOOL_LINE_FILE" <<'LINE'
+- The collector needs `bash` 4.4 or later, `git`, `sha256sum`
+  and `sort` from the toolchain.
+LINE
   lint_the_copy
   assert_prints 1 cat status
-  assert_prints "error: ctxm/agents-base/CLAUDE.md names the collector tools: git jq ln mkdir mv rm sort;\
- ctxm/agents-base/.claude/scripts/metrics/tools.sh requires: git jq ln mkdir mv rm wc; make them the same" cat stderr
-  printf 'no tool line\n' >"$line"
+  assert_prints "error: $TOOL_LINE_FILE names the collector tools: bash git sha256sum sort;\
+ $COLLECTOR_TOOLS_FILE requires: bash git sha256sum wc; make them the same" cat stderr
+}
+
+# catches: a reworded or lost tool line that the check reports as two lists to make the same, one of them empty.
+test_the_lint_step_fails_naming_the_tool_line_it_looks_for_when_there_is_none() {
+  copy_the_lint_step
+  printf 'no tool line\n' >"library/$TOOL_LINE_FILE"
   lint_the_copy
   assert_prints 1 cat status
+  assert_prints "error: $TOOL_LINE_FILE has no line starting \"- The collector needs\";\
+ the tool-line check reads the collector's tools from it" cat stderr
+}
+
+# Writes a synthetic collector tool list into the copy, so that the test does not change with the real one.
+write_the_collector_tools() {
+  printf '# shellcheck shell=bash\n# shellcheck disable=SC2034 # read by the lint step\nreadonly REQUIRED_TOOLS=(%s)\n' \
+    "$*" >"library/$COLLECTOR_TOOLS_FILE"
 }
 
 run_tests

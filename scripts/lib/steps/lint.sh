@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# The lint step of scripts/check.sh: shellcheck on every shell file under the folders that hold the library's own
-# scripts and tests and every template's files (ctxm/); then agents-base's CLAUDE.md names the tools the collector
-# requires; then no test file gives an assertion a command's output; then no file of the library holds a character a
-# reader cannot see as it is (hidden-characters.sh). A sourced file is followed from the folder of the file that
-# sources it.
+# The lint step of scripts/check.sh: shellcheck on every shell file (named *.sh, or starting with a sh or bash #! line)
+# under the folders that hold the library's own scripts and tests and every template's files (ctxm/); then the
+# collector tool line of agents-base's CLAUDE.md (the bullet starting "- The collector needs", its continuation lines
+# included) names in code marks exactly bash and the collector's REQUIRED_TOOLS; then no test file gives an assertion
+# a command's output; then no file of the library holds a character a reader cannot see as it is
+# (hidden-characters.sh). A sourced file is followed from the folder of the file that sources it.
 # shellcheck source=../common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../common.sh"
 # shellcheck source=../test-files.sh
@@ -12,10 +13,14 @@ source "$REPO_ROOT/scripts/lib/test-files.sh"
 source "$REPO_ROOT/scripts/lib/hidden-characters.sh"
 
 readonly SHELL_FOLDERS=(scripts tests ctxm)
+# The first line of a shell script without the .sh suffix: #! and a path to sh or bash, directly or through env.
+readonly SHELL_START='^#!(/usr)?/bin/(env[[:space:]]+)?(ba)?sh([[:space:]]|$)'
 readonly COLLECTOR_TOOLS_FILE=ctxm/agents-base/.claude/scripts/metrics/tools.sh
 readonly COLLECTOR_TOOL_LINE_FILE=ctxm/agents-base/CLAUDE.md
+readonly TOOL_LINE_START="- The collector needs"
 # The mark that sets code off in Markdown, written by its code so that no quoting of it is needed.
 readonly CODE_MARK=$'\x60'
+readonly NAME_IN_CODE_MARKS="${CODE_MARK}([^${CODE_MARK}[:space:]]+)${CODE_MARK}"
 # An assertion given `$(…)` on its line; testing.sh says why that form passes when its command fails.
 readonly OUTPUT_IN_ASSERTION='(^|[^a-z_])assert_[a-z_]+ .*\$\('
 
@@ -34,36 +39,72 @@ main() {
   printf ' %s files hold no hidden character\n' "${#checked_files[@]}"
 }
 
-# Ends the step when the collector tool line of agents-base's CLAUDE.md and the collector's REQUIRED_TOOLS differ: a
-# project reads the line to know what its toolchain must provide, the collector checks the list.
+# Prints every regular file under SHELL_FOLDERS named *.sh or starting with a shell's #! line, so that a hook shipped
+# without the suffix is linted too.
+found_shell_files() {
+  local folder file files=()
+  shopt -s globstar nullglob dotglob
+  for folder in "${SHELL_FOLDERS[@]}"; do
+    for file in "$REPO_ROOT/$folder"/**; do
+      [[ -f "$file" ]] || continue
+      [[ "$file" == *.sh ]] || starts_as_a_shell_script "$file" || continue
+      files+=("$file")
+    done
+  done
+  ((${#files[@]} == 0)) || printf '%s\n' "${files[@]}"
+}
+
+starts_as_a_shell_script() {
+  local first=""
+  IFS= read -r first <"$1" || true
+  [[ "$first" =~ $SHELL_START ]]
+}
+
+# Ends the step when the collector tool line of agents-base's CLAUDE.md and the collector's tools differ: a project
+# reads the line to know what its toolchain must provide, the collector checks them (bash, whose version it checks
+# apart, and REQUIRED_TOOLS).
 require_the_tool_line_to_match_the_collector() {
-  local line required
-  line="$(tools_named_in_the_tool_line)"
+  local text line required
+  [[ -f "$REPO_ROOT/$COLLECTOR_TOOLS_FILE" ]] || die "$COLLECTOR_TOOLS_FILE not found; the tool-line check reads it"
+  text="$(the_tool_line)" || die "$COLLECTOR_TOOL_LINE_FILE has no line starting \"$TOOL_LINE_START\";" \
+    "the tool-line check reads the collector's tools from it"
+  line="$(names_in_code_marks "$text")"
   required="$(tools_the_collector_requires)"
   [[ "$line" == "$required" ]] || die "$COLLECTOR_TOOL_LINE_FILE names the collector tools: ${line//$'\n'/ };" \
     "$COLLECTOR_TOOLS_FILE requires: ${required//$'\n'/ }; make them the same"
 }
 
-# Prints the tools the line of CLAUDE.md that starts "The collector needs" names in code marks, but bash (whose version
-# the collector checks apart), sorted, one a line.
-tools_named_in_the_tool_line() {
-  { grep -m1 -- "^- The collector needs" "$REPO_ROOT/$COLLECTOR_TOOL_LINE_FILE" || true; } |
-    { grep -o "${CODE_MARK}[a-z]*${CODE_MARK}" || true; } | tr -d "$CODE_MARK" | { grep -vx bash || true; } | sort
+# Prints the bullet of CLAUDE.md that starts with TOOL_LINE_START, with its indented continuation lines, as one line;
+# fails when there is none.
+the_tool_line() {
+  local text="" line inside=false
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    if [[ "$line" == "$TOOL_LINE_START"* ]]; then
+      inside=true
+    elif [[ "$inside" == true && "$line" != "  "* ]]; then
+      break
+    fi
+    [[ "$inside" == false ]] || text+="$line "
+  done <"$REPO_ROOT/$COLLECTOR_TOOL_LINE_FILE"
+  [[ "$inside" == true ]] && printf '%s\n' "$text"
 }
 
-# Prints REQUIRED_TOOLS of the collector (read in a shell of its own: the file defines functions of common.sh's names),
-# sorted, one a line.
+# Prints each name the text sets in code marks, sorted, one a line.
+names_in_code_marks() {
+  local text=$1
+  while [[ "$text" =~ $NAME_IN_CODE_MARKS ]]; do
+    printf '%s\n' "${BASH_REMATCH[1]}"
+    text="${text#*"${BASH_REMATCH[0]}"}"
+  done | sort
+}
+
+# Prints bash and REQUIRED_TOOLS of the collector (read in a shell of its own: the file defines functions of
+# common.sh's names), sorted, one a line.
 tools_the_collector_requires() {
-  bash -c 'source "$1"; printf "%s\n" "${REQUIRED_TOOLS[@]}"' _ "$REPO_ROOT/$COLLECTOR_TOOLS_FILE" | sort
-}
-
-found_shell_files() {
-  local folder files=()
-  shopt -s globstar nullglob dotglob
-  for folder in "${SHELL_FOLDERS[@]}"; do
-    files+=("$REPO_ROOT/$folder"/**/*.sh)
-  done
-  ((${#files[@]} == 0)) || printf '%s\n' "${files[@]}"
+  {
+    printf 'bash\n'
+    bash -c 'source "$1"; printf "%s\n" "${REQUIRED_TOOLS[@]}"' _ "$REPO_ROOT/$COLLECTOR_TOOLS_FILE"
+  } | sort
 }
 
 # Ends the step naming each line of the test files (from the library's root) that gives an assertion `$(…)`.

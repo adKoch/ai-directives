@@ -16,28 +16,41 @@ which files the template has, their targets or merge types is a change to the st
 repository does not hold: that is the owner's, through the template commands, and this page does not show it.
 
 ## Steps
-Run them inside context-manager's dev shell (`nix develop`), from a scratch folder that is yours (a task's workspace);
-`<library>` is the path of the store, `<change>` the template's folder in this checkout, `<scratch>` a new folder.
+Each command below names its folder (`git -C`, `ctxm -C`) and its environment (`env …`) itself, so it means the same
+when every command runs in a shell of its own, as an agent's do: nothing rests on an `export` or a `cd` made before.
+Run them inside context-manager's dev shell (`nix develop`); `ctxm` is the one installed for the user.
+- `<scratch>`: a new, absolute folder that is yours (a task's workspace). A relative one would resolve against
+  whatever folder each command happens to start in.
+- `<store>`: the absolute path of the store, the library the owner's ctxm reads (not this repository). Every command
+  that opens it names it first on stderr: `ctxm templates` begins with `library: "<store>" (environment|config|default)`
+  (context-manager's `docs/cli.md`, "Where the library is"). It only reads.
+- `<template>`: the template's name; `<change>`: the absolute path of its folder in this checkout, `ctxm/<template>`.
 
-1. Copy the store: `cp -r <library> <scratch>/library`. Reading it is all that is done to the real one.
-2. Put the change over the copy's fragments, then commit it there:
-   `rm -rf <scratch>/library/local/fragments/<template> && cp -r <change> <scratch>/library/local/fragments/<template>`,
-   then `git -C <scratch>/library add -A` and `git -C <scratch>/library commit -m overlay` (with a user name and email
-   given by `-c user.name=… -c user.email=…`, so no configuration of yours is read or changed).
-3. Make a project to look from, with its own home: `mkdir <scratch>/project <scratch>/home`, then
+1. Copy the store: `cp -r <store> <scratch>/library`. Reading it is all that is done to the real one.
+2. Put the change over the copy's fragments:
+   `rm -rf <scratch>/library/local/fragments/<template>`, then
+   `cp -r <change> <scratch>/library/local/fragments/<template>`.
+3. Make a home and a project to look from: `mkdir <scratch>/home <scratch>/project`, then
    `git init <scratch>/project`.
-4. Point ctxm at the copy and the scratch home, for the commands below only:
-   `export HOME=<scratch>/home CTXM_LIBRARY=<scratch>/library` (and `unset XDG_DATA_HOME XDG_CONFIG_HOME`), then
-   `cd <scratch>/project`.
-5. Draft the template at the commit just made: `ctxm draft add <template> --commit "$(git -C <scratch>/library rev-parse HEAD)"`.
-   A template never released is refused without `--commit`.
-6. Look: `ctxm draft show` lists what applying would write; `ctxm draft show <file>` shows one file with each line
-   marked by where it comes from; `ctxm draft show --out <scratch>/out` writes the files into a new folder.
+4. Commit the change in the copy, with git reading no configuration of yours and running no hook:
+   `env HOME=<scratch>/home GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -C <scratch>/library add -A`, then
+   `env HOME=<scratch>/home GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -C <scratch>/library -c core.hooksPath=/dev/null -c commit.gpgsign=false -c user.name=overlay -c user.email=overlay@invalid commit -m overlay`.
+   The copy's own `.git/config` is still read; the `-c` options win over it. If git says there is nothing to commit,
+   the change equals the store: there is nothing to show, so stop here.
+5. Note the commit: `git -C <scratch>/library rev-parse HEAD` prints `<commit>`.
+6. Draft the template at that commit, with ctxm pointed at the copy, the scratch home and the scratch project:
+   `env -u XDG_DATA_HOME -u XDG_CONFIG_HOME HOME=<scratch>/home CTXM_LIBRARY=<scratch>/library ctxm -C <scratch>/project draft add <template> --commit <commit>`.
+   Its first line on stderr must read `library: "<scratch>/library" (environment)`; any other library means the
+   environment did not reach ctxm. A template never released is refused without `--commit`.
+7. Look, each with the same `env … ctxm -C <scratch>/project` in front as in step 6:
+   `draft show` lists what applying would write; `draft show <file>` shows one file with each line marked by where it
+   comes from; `draft show --out <scratch>/out` writes the files into a new folder.
 
-Nothing is written in the project but its `.ctxm/` draft folder, and the real library, config and home are never
-named, so they are never touched. Delete `<scratch>` when done.
+Written: the copy, its commit, and the project's `.ctxm/` draft folder, all under `<scratch>`. The real store, config,
+home and projects are not named by any command that writes, so they stay as they are as long as each command is
+given as written: one without its `env …` or its `-C` acts on the real ones instead. Delete `<scratch>` when done.
 
 ## Which change is shown
-Only what the commit holds. A file changed after step 2 is not shown until step 2 is run again and the draft is
-added again at the new commit. The store's own history is not part of the copy's result: a commit of the copy is a
+Only what the commit holds. A file changed after step 4 is not shown until steps 2 and 4 are run again and the draft
+is added again at the new commit. The store's own history is not part of the copy's result: a commit of the copy is a
 probe, never published; publishing a template to the store is a separate step of the owner's (or main's).
