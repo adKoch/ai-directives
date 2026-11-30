@@ -14,6 +14,8 @@ managed_states() {
 }
 
 # Names the writers of porcelain status lines (fields 4 and on); "." is the project's own layer.
+# The awk program's `$` fields are awk's, not the shell's, so the single quotes are meant.
+# shellcheck disable=SC2016
 writers_awk='function writers(   w, i) { w = ""; for (i = 4; i <= NF; i++) w = w (w == "" ? "" : ", ") ($i == "." ? "the project'"'"'s own" : $i); return w }'
 
 edited_path() {
