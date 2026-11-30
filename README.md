@@ -1,3 +1,5 @@
+> **Deprecated for use.** The templates now live in `~/projects/ctxm-templates` (github.com/adKoch/ctxm-templates). This repository is kept for its history.
+
 # AI Directives
 
 General directives for AI assistants to use as templates across all projects.
