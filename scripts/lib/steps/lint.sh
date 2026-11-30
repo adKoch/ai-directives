@@ -13,8 +13,9 @@ source "$REPO_ROOT/scripts/lib/test-files.sh"
 source "$REPO_ROOT/scripts/lib/hidden-characters.sh"
 
 readonly SHELL_FOLDERS=(scripts tests ctxm)
-# The first line of a shell script without the .sh suffix: #! and a path to sh or bash, directly or through env.
-readonly SHELL_START='^#!(/usr)?/bin/(env[[:space:]]+)?(ba)?sh([[:space:]]|$)'
+# The first line of a shell script without the .sh suffix: #!, spaces allowed, then sh or bash from any folder,
+# directly or through env (with -S or not).
+readonly SHELL_START='^#![[:space:]]*(/[^[:space:]]*/)?(env[[:space:]]+(-S[[:space:]]*)?)?(ba)?sh([[:space:]]|$)'
 readonly COLLECTOR_TOOLS_FILE=ctxm/agents-base/.claude/scripts/metrics/tools.sh
 readonly COLLECTOR_TOOL_LINE_FILE=ctxm/agents-base/CLAUDE.md
 readonly TOOL_LINE_START="- The collector needs"
@@ -64,14 +65,24 @@ starts_as_a_shell_script() {
 # reads the line to know what its toolchain must provide, the collector checks them (bash, whose version it checks
 # apart, and REQUIRED_TOOLS).
 require_the_tool_line_to_match_the_collector() {
-  local text line required
-  [[ -f "$REPO_ROOT/$COLLECTOR_TOOLS_FILE" ]] || die "$COLLECTOR_TOOLS_FILE not found; the tool-line check reads it"
-  text="$(the_tool_line)" || die "$COLLECTOR_TOOL_LINE_FILE has no line starting \"$TOOL_LINE_START\";" \
+  local bullet named required shown
+  require_the_tool_line_files
+  bullet="$(the_tool_line)" || die "$COLLECTOR_TOOL_LINE_FILE has no line starting \"$TOOL_LINE_START\";" \
     "the tool-line check reads the collector's tools from it"
-  line="$(names_in_code_marks "$text")"
+  named="$(names_in_code_marks "$bullet")"
   required="$(tools_the_collector_requires)"
-  [[ "$line" == "$required" ]] || die "$COLLECTOR_TOOL_LINE_FILE names the collector tools: ${line//$'\n'/ };" \
+  [[ "$named" != "$required" ]] || return 0
+  shown="${named//$'\n'/ }"
+  die "$COLLECTOR_TOOL_LINE_FILE names the collector tools: ${shown:-no name in code marks};" \
     "$COLLECTOR_TOOLS_FILE requires: ${required//$'\n'/ }; make them the same"
+}
+
+# Ends the step naming whichever of the two files the tool-line check compares is missing.
+require_the_tool_line_files() {
+  local file
+  for file in "$COLLECTOR_TOOLS_FILE" "$COLLECTOR_TOOL_LINE_FILE"; do
+    [[ -f "$REPO_ROOT/$file" ]] || die "$file not found; the tool-line check reads it"
+  done
 }
 
 # Prints the bullet of CLAUDE.md that starts with TOOL_LINE_START, with its indented continuation lines, as one line;
